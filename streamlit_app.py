@@ -1,6 +1,8 @@
 import os
 import re
 import time
+from datetime import datetime, timezone, timedelta
+HKT = timezone(timedelta(hours=8))
 import threading
 import requests
 import streamlit as st
@@ -94,7 +96,7 @@ def background_worker():
     while True:
         if state["running"]:
             code, msg = check_once(state["day"], state["time"])
-            now_hk = time.strftime("%H:%M:%S")
+            now_hk = datetime.now(HKT).strftime("%H:%M:%S (香港時間)")
             state["last_check"] = now_hk
             state["last_status"] = msg
             if code in ["LOW_STOCK", "SOLD_OUT"] and (time.time() - state["last_notified"] > 3600):
@@ -136,7 +138,7 @@ with st.container(border=True):
         if st.button("🔍 立即手動檢查", use_container_width=True):
             with st.spinner("正在查詢永東系統..."):
                 code, msg = check_once(state["day"], state["time"])
-                state["last_check"] = time.strftime("%H:%M:%S") + " (手動)"
+                state["last_check"] = datetime.now(HKT).strftime("%H:%M:%S (香港時間)") + " (手動)"
                 state["last_status"] = msg
                 if code in ["LOW_STOCK", "SOLD_OUT"]:
                     send_telegram(msg)
